@@ -27,7 +27,7 @@ def logged(exception_cls, mode="console"):
             try:
                 return func(*args, **kwargs)
             except exception_cls as e:
-                logger.error(f"помилка в методі '{func.__name__}': {e}")
+                logger.error(f"error in method '{func.__name__}': {e}")
                 raise e
 
         return log
@@ -45,7 +45,7 @@ class XmlFile:
     @logged(OSError, mode="file")
     def read_file(self):
         if not os.path.exists(self.filepath):
-            raise FileNotFoundError(f"файл '{self.filepath}' не знайдено")
+            raise FileNotFoundError(f"file '{self.filepath}' not found")
         with open(self.filepath, 'r', encoding='utf-8') as f:
             return f.read()
 
@@ -58,11 +58,11 @@ class XmlFile:
     @logged(OSError, mode="file")
     def append_file(self, content):
         if not os.path.exists(self.filepath):
-            raise FileNotFoundError(f"файл '{self.filepath}' не знайдено")
+            raise FileNotFoundError(f"file '{self.filepath}' not found")
         current = self.read_file()
         closing_tag = f"</{root_tag}>"
         if closing_tag not in current:
-            print("неправильна структура")
+            print("invalid structure")
             self.write_file(content)
             return
         new_entry = f"    <{item_tag}>{content}</{item_tag}>\n"
@@ -80,35 +80,35 @@ def negative_number(text):
     return False
 
 def main():
-    filename = input("назва файлу: ").strip()
+    filename = input("file name: ").strip()
     file = None
     try:
         if not os.path.exists(filename):
             raise FileNotFoundError
         file = XmlFile(filename)
-        print(f"відкрито: {filename}")
+        print(f"opened: {filename}")
     except FileNotFoundError:
-        print(f"файла '{filename}' не має")
-        create = input("створити новий файл? : ").lower()
-        if create == 'так':
+        print(f"file '{filename}' does not exist")
+        create = input("create new file? (yes/no): ").lower()
+        if create == 'yes':
             try:
                 file = XmlFile(filename)
                 file.create_file()
             except OSError as e:
-                print(f"файл не створено: {e}")
+                print(f"file not created: {e}")
                 return
         else:
             return
 
     while True:
         print ("""
-                  1 - показати файл
-                  2 - перезаписати у файл
-                  3 - дописати у файл
-                  0 - вихід 
+                  1 - read file
+                  2 - overwrite file
+                  3 - append to file
+                  0 - exit 
                   """)
 
-        choice = input("твій вибір: ")
+        choice = input("your choice: ")
 
         try:
             if choice == "1":
@@ -116,16 +116,16 @@ def main():
                 print(f"\n{filename} {content}")
 
             elif choice == "2":
-                text = input("текст для запису: ")
+                text = input("text to write: ")
                 if negative_number(text):
-                    print("неможна записати від'ємне число")
+                    print("cannot write negative number")
                 else:
                     file.write_file(text)
 
             elif choice == "3":
-                text = input("текст для дописування: ")
+                text = input("text to append: ")
                 if negative_number(text):
-                    print("неможна записати від'ємне число")
+                    print("cannot write negative number")
                 else:
                     file.append_file(text)
 
@@ -133,10 +133,10 @@ def main():
                 break
 
             else:
-                print("не то вибрав")
+                print("invalid choice")
 
         except OSError as e:
-            print(f"шось пішло не по плану")
+            print(f"something went wrong")
 
 
 if __name__ == "__main__":
